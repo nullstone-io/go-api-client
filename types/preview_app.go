@@ -1,8 +1,8 @@
 package types
 
-// PreviewApp is one app of a preview env and what it follows, in the legacy preview app shape.
+// PreviewApp is one app of a preview env and what it follows.
 //
-// Preview apps are no longer stored. The API derives this from what a preview env stores now: an app is listed
+// Preview apps are not stored. The API derives this from what a preview env stores: an app is listed
 // when its WorkspaceAutomation in the env is enabled, and it follows what the env's GitopsConnectionConfig for
 // the app's repository follows. It is read-only.
 type PreviewApp struct {
@@ -24,8 +24,6 @@ type PreviewApp struct {
 	// An empty filter matches every tag.
 	TagFilter string `json:"tagFilter"`
 
-	// Config is the app's legacy preview config, nil when it has none
-	Config *PreviewPRConfig `json:"config"`
 	// Automation is the workspace automation record for this app in the preview env
 	Automation  *WorkspaceAutomation `json:"automation,omitempty"`
 	PullRequest *PullRequest         `json:"pullRequest"`
