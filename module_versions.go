@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 )
 
 type ModuleVersions struct {
@@ -39,6 +40,30 @@ func (mv ModuleVersions) Get(ctx context.Context, orgName, moduleName, version s
 
 func (mv ModuleVersions) List(ctx context.Context, orgName, moduleName string) ([]types.ModuleVersion, error) {
 	res, err := mv.Client.Do(ctx, http.MethodGet, mv.basePath(orgName, moduleName), nil, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	return response.ReadJsonVal[[]types.ModuleVersion](res)
+}
+
+// ListInclude lists the versions of a module, carrying only the large fields named in include for each version.
+// With no include, each version has neither manifest nor docs, which keeps the response small for modules with many versions.
+// Use Get to fetch one version in full.
+//
+// A server that predates this option ignores it and returns every field.
+func (mv ModuleVersions) ListInclude(ctx context.Context, orgName, moduleName string, include ...types.ModuleVersionInclude) ([]types.ModuleVersion, error) {
+	value := "none"
+	if len(include) > 0 {
+		names := make([]string, 0, len(include))
+		for _, cur := range include {
+			names = append(names, string(cur))
+		}
+		value = strings.Join(names, ",")
+	}
+	query := url.Values{}
+	query.Set("include", value)
+
+	res, err := mv.Client.Do(ctx, http.MethodGet, mv.basePath(orgName, moduleName), query, nil, nil)
 	if err != nil {
 		return nil, err
 	}
