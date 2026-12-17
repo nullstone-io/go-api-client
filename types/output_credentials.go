@@ -3,9 +3,10 @@ package types
 import "time"
 
 const (
-	ProviderAws   = "aws"
-	ProviderGcp   = "gcp"
-	ProviderAzure = "azure"
+	ProviderAws        = "aws"
+	ProviderGcp        = "gcp"
+	ProviderAzure      = "azure"
+	ProviderCloudflare = "cloudflare"
 )
 
 const (
@@ -14,6 +15,7 @@ const (
 	CredentialsTypeGcpOauthToken      = "gcp-oauth-token"
 	CredentialsTypeAzureAccessToken   = "azure-access-token"
 	CredentialsTypeAzureOidcToken     = "azure-oidc-token"
+	CredentialsTypeCloudflareApiToken = "cloudflare-api-token"
 )
 
 type OutputCredentials struct {
@@ -95,4 +97,9 @@ type OutputCredentialsAzure struct {
 	// Clients should ignore this value when it's zero.
 	// Only present for CredentialsTypeAzureAccessToken
 	RefreshOn time.Time `json:"refreshOn"`
+}
+
+type OutputCredentialsCloudflare struct {
+	// ApiToken is a Cloudflare API token
+	ApiToken string `json:"apiToken"`
 }
